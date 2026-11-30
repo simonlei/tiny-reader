@@ -89,7 +89,7 @@ function onContentClick(e: MouseEvent) {
           <button v-if="selected.url" @click="openExternal(selected.url)">在浏览器中打开</button>
           <span class="spacer" />
           <span class="kbd-hint text-mute">
-            <kbd>j</kbd> / <kbd>↓</kbd> 滚动 · <kbd>←</kbd> <kbd>→</kbd> 切换文章
+            <kbd>j</kbd> / <kbd>↓</kbd> 滚动 · <kbd>←</kbd> <kbd>→</kbd> / <kbd>l</kbd> 切换文章
           </span>
         </div>
       </header>
@@ -110,7 +110,7 @@ function onContentClick(e: MouseEvent) {
       <div class="keys">
         <div><kbd>j</kbd> / <kbd>↓</kbd> 向下滚动，到底换下一篇</div>
         <div><kbd>k</kbd> / <kbd>↑</kbd> 向上滚动，到顶换上一篇</div>
-        <div><kbd>←</kbd> / <kbd>→</kbd> 直接切换上/下一篇文章</div>
+        <div><kbd>←</kbd> 上一篇 · <kbd>→</kbd> / <kbd>l</kbd> 下一篇</div>
         <div><kbd>s</kbd> 收藏 / 取消收藏</div>
         <div><kbd>u</kbd> 已读 / 未读</div>
         <div><kbd>o</kbd> 在浏览器打开</div>

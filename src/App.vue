@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import Sidebar from './components/Sidebar.vue'
 import ArticleList from './components/ArticleList.vue'
 import ArticleView from './components/ArticleView.vue'
@@ -7,10 +7,19 @@ import SettingsDialog from './components/SettingsDialog.vue'
 import FeedDialog from './components/FeedDialog.vue'
 import RecommendDialog from './components/RecommendDialog.vue'
 import ImportDialog from './components/ImportDialog.vue'
+import UpdatePromptDialog from './components/UpdatePromptDialog.vue'
 import * as app from '@/stores/app'
 import { needsSetup } from '@/stores/settings'
 import { openExternal } from '@/lib/tauri'
+import { navDirection } from '@/lib/readerKeys'
 import { scrollArticle } from '@/lib/readerScroll'
+import { checkForUpdate, installUpdate } from '@/lib/updater'
+import {
+  offerFromCheck,
+  shouldCheckOnStartup,
+  shouldShowUpdatePrompt,
+  type UpdateOffer,
+} from '@/lib/startupUpdate'
 import type { Feed } from '@/api/types'
 
 const { state } = app
@@ -22,6 +31,51 @@ const showImport = ref(false)
 const editingFeed = ref<Feed | null>(null)
 const toast = ref('')
 let toastTimer: ReturnType<typeof setTimeout> | undefined
+
+const updateOffer = ref<UpdateOffer | null>(null)
+const updateInstalling = ref(false)
+const updateError = ref('')
+let startupUpdateChecked = false
+
+const updatePromptOpen = computed(() =>
+  shouldShowUpdatePrompt(updateOffer.value, {
+    settingsOpen: showSettings.value,
+    feedOpen: showFeed.value,
+    recommendOpen: showRecommend.value,
+    importOpen: showImport.value,
+  }),
+)
+
+async function checkStartupUpdate() {
+  if (!shouldCheckOnStartup(startupUpdateChecked)) return
+  startupUpdateChecked = true
+  try {
+    updateOffer.value = offerFromCheck(await checkForUpdate())
+  } catch {
+    updateOffer.value = offerFromCheck(null, true)
+  }
+}
+
+function dismissUpdate() {
+  if (updateInstalling.value) return
+  updateOffer.value = null
+  updateError.value = ''
+}
+
+async function acceptUpdate() {
+  if (!updateOffer.value || updateInstalling.value) return
+  updateInstalling.value = true
+  updateError.value = ''
+  try {
+    await installUpdate()
+    // 安装成功会重启，走不到这里。能返回说明这次没有装上。
+    updateError.value = '没有完成安装，请稍后再试'
+  } catch (e) {
+    updateError.value = (e as Error).message || '更新失败'
+  } finally {
+    updateInstalling.value = false
+  }
+}
 
 function notify(msg: string) {
   toast.value = msg
@@ -55,37 +109,39 @@ async function onKeydown(e: KeyboardEvent) {
     else if (showRecommend.value) showRecommend.value = false
     else if (showImport.value) showImport.value = false
     else if (showSettings.value) showSettings.value = false
+    else if (updatePromptOpen.value) dismissUpdate()
     return
   }
 
   if (e.ctrlKey || e.metaKey || e.altKey) return
   if (isTyping(e)) return
-  if (showSettings.value || showFeed.value || showRecommend.value || showImport.value) return
+  if (
+    showSettings.value ||
+    showFeed.value ||
+    showRecommend.value ||
+    showImport.value ||
+    updatePromptOpen.value
+  ) {
+    return
+  }
 
   const key = e.key.toLowerCase()
+  const nav = navDirection(key)
+
+  // j / ↓、k / ↑：先在文章内滚动，到边界才切篇。
+  // ← 直接上一篇；→ / l 直接下一篇，不看当前滚动位置。
+  if (nav === 'down' || nav === 'up') {
+    e.preventDefault()
+    if (!scrollArticle(nav === 'down' ? 1 : -1)) await app.move(nav === 'down' ? 1 : -1)
+    return
+  }
+  if (nav === 'left' || nav === 'right') {
+    e.preventDefault()
+    await app.move(nav === 'right' ? 1 : -1)
+    return
+  }
 
   switch (key) {
-    case 'j':
-    case 'arrowdown':
-      e.preventDefault()
-      // 先在文章内向下滚，滚到底了才切下一篇
-      if (!scrollArticle(1)) await app.move(1)
-      break
-    case 'k':
-    case 'arrowup':
-      e.preventDefault()
-      // 先在文章内向上滚，滚到顶了才切上一篇
-      if (!scrollArticle(-1)) await app.move(-1)
-      break
-    // 左右键：无视当前滚动位置，直接切换上/下一篇文章
-    case 'arrowleft':
-      e.preventDefault()
-      await app.move(-1)
-      break
-    case 'arrowright':
-      e.preventDefault()
-      await app.move(1)
-      break
     case 's':
       e.preventDefault()
       await app.toggleStar()
@@ -131,6 +187,7 @@ onMounted(() => {
   } else {
     void app.bootstrap()
   }
+  void checkStartupUpdate()
 })
 
 onUnmounted(() => {
@@ -187,6 +244,15 @@ async function onRecommended(title: string) {
       :open="showImport"
       @close="showImport = false"
       @done="notify"
+    />
+    <UpdatePromptDialog
+      :open="updatePromptOpen"
+      :version="updateOffer?.version ?? ''"
+      :notes="updateOffer?.notes ?? null"
+      :installing="updateInstalling"
+      :error="updateError"
+      @close="dismissUpdate"
+      @install="acceptUpdate"
     />
 
     <Transition name="fade">

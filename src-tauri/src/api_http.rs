@@ -32,7 +32,10 @@ pub fn execute(call: ApiCall) -> Result<ApiResponse, String> {
     execute_with(call, shared_client())
 }
 
-pub fn execute_timeout(call: ApiCall, timeout: Duration) -> Result<ApiResponse, String> {
+/// 给测试一个短超时。正式请求走 [`execute`] 里共享客户端的 20 秒超时，
+/// 非测试构建不需要这条入口。
+#[cfg(test)]
+fn execute_timeout(call: ApiCall, timeout: Duration) -> Result<ApiResponse, String> {
     let client = Client::builder()
         .timeout(timeout)
         .build()
