@@ -47,6 +47,7 @@ data class UiState(
 
     val feeds: List<Feed> = emptyList(),
     val articles: List<Article> = emptyList(),
+    /** 打开当前列表时的结果总数。往后翻页不会被变小的未读数盖掉。 */
     val total: Int = 0,
 
     val selectedFeedId: Long? = null,
@@ -212,23 +213,16 @@ class ReaderViewModel(app: Application) : AndroidViewModel(app) {
                 cursor = if (reset) null else cur.cursor,
             )
             _ui.update { s ->
-                val merged: List<Article>
-                var selected = s.selectedId
-                if (reset) {
-                    merged = page.items
-                    // 刷新后保留当前选中的文章；若已不在列表里则选第一篇
-                    if (page.items.none { it.id == s.selectedId }) {
-                        selected = page.items.firstOrNull()?.id
-                    }
-                } else {
-                    val known = s.articles.mapTo(HashSet()) { it.id }
-                    merged = s.articles + page.items.filter { it.id !in known }
-                    if (selected == null) selected = merged.firstOrNull()?.id
-                }
+                val merged = mergeArticlePage(
+                    current = ArticleListSnapshot(s.articles, s.selectedId, s.total),
+                    pageItems = page.items,
+                    pageTotal = page.total,
+                    reset = reset,
+                )
                 s.copy(
-                    articles = merged,
-                    selectedId = selected,
-                    total = page.total,
+                    articles = merged.articles,
+                    selectedId = merged.selectedId,
+                    total = merged.total,
                     // 服务端权威游标：非空表示还有下一页
                     cursor = page.nextCursor,
                     lastPageFull = page.items.size >= PAGE_SIZE,
