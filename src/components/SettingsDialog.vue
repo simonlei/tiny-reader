@@ -5,6 +5,7 @@ import BaseDialog from './BaseDialog.vue'
 import { settings, apply } from '@/stores/settings'
 import * as api from '@/api/client'
 import { checkForUpdate, installUpdate } from '@/lib/updater'
+import { formatCaught } from '@/lib/updateError'
 
 const props = defineProps<{ open: boolean }>()
 const emit = defineEmits<{ close: []; saved: [] }>()
@@ -62,7 +63,7 @@ async function checkUpdate() {
       updateResult.value = { ok: true, msg: `发现新版本 ${info.version}` }
     }
   } catch (e) {
-    updateResult.value = { ok: false, msg: (e as Error).message }
+    updateResult.value = { ok: false, msg: formatCaught(e, '检查更新失败') }
   } finally {
     checking.value = false
   }
@@ -74,9 +75,8 @@ async function doUpdate() {
   updateResult.value = null
   try {
     await installUpdate()
-    // 安装成功后应用会重启，这里通常不会走到
   } catch (e) {
-    updateResult.value = { ok: false, msg: `更新失败：${(e as Error).message}` }
+    updateResult.value = { ok: false, msg: `更新失败：${formatCaught(e)}` }
     updating.value = false
   }
 }

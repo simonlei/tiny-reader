@@ -1,5 +1,6 @@
 import { check } from '@tauri-apps/plugin-updater'
 import { relaunch } from '@tauri-apps/plugin-process'
+import { failureAfterInstall } from './updateError'
 
 /** 更新检查的结果状态 */
 export type UpdateState =
@@ -53,5 +54,9 @@ export async function installUpdate(): Promise<void> {
     throw new Error(`下载不完整：${downloaded}/${contentLength}`)
   }
 
-  await relaunch()
+  try {
+    await relaunch()
+  } catch (error) {
+    throw new Error(failureAfterInstall(error))
+  }
 }

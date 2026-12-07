@@ -14,6 +14,7 @@ import { openExternal } from '@/lib/tauri'
 import { navDirection } from '@/lib/readerKeys'
 import { scrollArticle } from '@/lib/readerScroll'
 import { checkForUpdate, installUpdate } from '@/lib/updater'
+import { formatCaught } from '@/lib/updateError'
 import {
   offerFromCheck,
   shouldCheckOnStartup,
@@ -68,11 +69,8 @@ async function acceptUpdate() {
   updateError.value = ''
   try {
     await installUpdate()
-    // 安装成功会重启，走不到这里。能返回说明这次没有装上。
-    updateError.value = '没有完成安装，请稍后再试'
   } catch (e) {
-    updateError.value = (e as Error).message || '更新失败'
-  } finally {
+    updateError.value = formatCaught(e)
     updateInstalling.value = false
   }
 }

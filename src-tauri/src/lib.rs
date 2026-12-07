@@ -92,6 +92,7 @@ fn set_media_proxy(
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .manage(MediaProxyState::new())
         .invoke_handler(tauri::generate_handler![
             open_url,
