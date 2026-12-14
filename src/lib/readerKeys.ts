@@ -24,3 +24,18 @@ export function navDirection(key: string): NavDirection | null {
       return null
   }
 }
+
+/**
+ * 非导航快捷键。
+ * r 只从服务端重载已有文章列表，不让服务端去各源重新抓取。
+ */
+export type ReaderAction = 'reload-list'
+
+export function readerAction(key: string): ReaderAction | null {
+  switch (key.toLowerCase()) {
+    case 'r':
+      return 'reload-list'
+    default:
+      return null
+  }
+}

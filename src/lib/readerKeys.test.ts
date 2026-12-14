@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { navDirection } from './readerKeys.ts'
+import { navDirection, readerAction } from './readerKeys.ts'
 
 describe('navDirection', () => {
   it('j 与下方向键相同，先滚动再切下一篇', () => {
@@ -28,5 +28,12 @@ describe('navDirection', () => {
     assert.equal(navDirection('h'), null)
     assert.equal(navDirection('s'), null)
     assert.equal(navDirection('enter'), null)
+  })
+})
+
+describe('readerAction', () => {
+  it('r 从服务端重载文章列表，不触发各源重新抓取', () => {
+    assert.equal(readerAction('r'), 'reload-list')
+    assert.equal(readerAction('R'), 'reload-list')
   })
 })

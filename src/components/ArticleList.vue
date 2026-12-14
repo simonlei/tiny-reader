@@ -100,7 +100,7 @@ function snippetParts(a: Article): HighlightPart[] {
         </div>
         <button
           class="ghost icon-btn"
-          title="刷新文章列表"
+          title="刷新文章列表 (R)"
           :disabled="state.reloading"
           @click="app.refreshList()"
         >

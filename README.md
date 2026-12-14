@@ -184,7 +184,7 @@ rsshub://zhihu/daily
 | <kbd>s</kbd> | 收藏 / 取消收藏 |
 | <kbd>u</kbd> | 已读 / 未读切换 |
 | <kbd>o</kbd> / <kbd>Enter</kbd> | 在系统浏览器里打开原文 |
-| <kbd>r</kbd> | 刷新所有订阅源 |
+| <kbd>r</kbd> | 从服务端刷新文章列表 |
 | <kbd>Shift</kbd>+<kbd>A</kbd> | 当前范围全部标为已读 |
 | <kbd>Home</kbd> / <kbd>End</kbd> | 跳到第一 / 最后一篇 |
 | <kbd>/</kbd> | 聚焦搜索框 |

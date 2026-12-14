@@ -114,7 +114,7 @@ function onContentClick(e: MouseEvent) {
         <div><kbd>s</kbd> 收藏 / 取消收藏</div>
         <div><kbd>u</kbd> 已读 / 未读</div>
         <div><kbd>o</kbd> 在浏览器打开</div>
-        <div><kbd>r</kbd> 刷新所有订阅源</div>
+        <div><kbd>r</kbd> 刷新文章列表</div>
       </div>
     </div>
   </section>

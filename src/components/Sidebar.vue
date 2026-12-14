@@ -81,7 +81,7 @@ function isCollapsed(name: string) {
         <span class="head-actions">
           <button
             class="ghost icon-btn"
-            title="重新拉取所有订阅源 (R)"
+            title="重新拉取所有订阅源"
             :disabled="state.refreshing"
             @click="app.refreshAll()"
           >

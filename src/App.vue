@@ -11,7 +11,7 @@ import UpdatePromptDialog from './components/UpdatePromptDialog.vue'
 import * as app from '@/stores/app'
 import { needsSetup } from '@/stores/settings'
 import { openExternal } from '@/lib/tauri'
-import { navDirection } from '@/lib/readerKeys'
+import { navDirection, readerAction } from '@/lib/readerKeys'
 import { scrollArticle } from '@/lib/readerScroll'
 import { checkForUpdate, installUpdate } from '@/lib/updater'
 import { formatCaught } from '@/lib/updateError'
@@ -139,6 +139,12 @@ async function onKeydown(e: KeyboardEvent) {
     return
   }
 
+  if (readerAction(key) === 'reload-list') {
+    e.preventDefault()
+    await app.refreshList()
+    return
+  }
+
   switch (key) {
     case 's':
       e.preventDefault()
@@ -152,10 +158,6 @@ async function onKeydown(e: KeyboardEvent) {
     case 'enter':
       e.preventDefault()
       await openExternal(app.selectedArticle.value?.url)
-      break
-    case 'r':
-      e.preventDefault()
-      await app.refreshAll()
       break
     case 'a':
       if (e.shiftKey) {
